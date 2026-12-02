@@ -33,7 +33,7 @@ class Equipment:
         else:
             return False
 
-        def set_equipment_name(self, value):
+    def set_equipment_name(self, value):
         if value == "":
           return False
         self.__equipment_name = value
@@ -43,3 +43,4 @@ class Equipment:
         if days < 0:
             return 0
         return days * 50
+    
