@@ -18,11 +18,28 @@ class Equipment:
         return self.__borrower_name 
 
     def loan(self, borrower_name):
-        if self.availability == True:
-            self.availability = False
-            self.borrower_name = borrower_name
+        if self.__availability == True:
+            self.__availability = False
+            self.__borrower_name = borrower_name
             return True
         else:
             return False
 
-        
+    def return_equipment(self):
+        if self.__availability == False:
+            self.__availability = True
+            self.__borrower_name = ""
+            return True
+        else:
+            return False
+
+        def set_equipment_name(self, value):
+        if value == "":
+          return False
+        self.__equipment_name = value
+        return True
+
+    def calculate_late_fee(self, days):
+        if days < 0:
+            return 0
+        return days * 50
