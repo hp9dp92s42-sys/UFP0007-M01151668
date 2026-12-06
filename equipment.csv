@@ -1,4 +1,4 @@
 equipment_id,equipment_name,equipment_type,availability,borrower_name,late_fee_per_day,specification
-1,Dell Laptop,Laptop,True,,100,Intel i5
+1,Dell Laptop,Laptop,False,John,100,Intel i5
 2,Microscope,Microscope,True,,150,100x
-3,Epson Projector,Projector,True,,75,3000
+3,Epson Projector,Projector,True,,75.0,3000
