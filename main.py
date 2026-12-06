@@ -1,5 +1,7 @@
-
+import csv
 from equipment_types import Laptop, Microscope, Projector
+
+CSV_FILE = "equipment.csv"
 
 # Create equipment objects
 laptop = Laptop(1, "Dell Laptop", True, "", "Intel i5")
@@ -7,6 +9,91 @@ microscope = Microscope(2, "Microscope", True, "", "100x")
 projector = Projector(3, "Epson Projector", True, "", 3000)
 
 equipment_list = [laptop, microscope, projector]
+
+
+def save_equipment():
+    with open(CSV_FILE, "w", newline="") as file:
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "equipment_id",
+            "equipment_name",
+            "equipment_type",
+            "availability",
+            "borrower_name",
+            "late_fee_per_day",
+            "specification"
+        ])
+
+        for equipment in equipment_list:
+
+            if isinstance(equipment, Laptop):
+                specification = equipment.get_processor()
+
+            elif isinstance(equipment, Microscope):
+                specification = equipment.get_magnification()
+
+            elif isinstance(equipment, Projector):
+                specification = equipment.get_brightness()
+
+            writer.writerow([
+                equipment.get_equipment_id(),
+                equipment.get_equipment_name(),
+                type(equipment).__name__,
+                equipment.get_availability(),
+                equipment.get_borrower_name(),
+                equipment.calculate_late_fee(1),
+                specification
+            ])
+
+    print("Equipment records saved.")
+
+
+def load_equipment():
+    records = []
+
+    try:
+        with open(CSV_FILE, "r", newline="") as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                equipment_id = int(row["equipment_id"])
+                name = row["equipment_name"]
+                availability = row["availability"] == "True"
+                borrower = row["borrower_name"]
+                specification = row["specification"]
+
+                if row["equipment_type"] == "Laptop":
+                    equipment = Laptop(
+                        equipment_id, name, availability,
+                        borrower, specification
+                    )
+
+                elif row["equipment_type"] == "Microscope":
+                    equipment = Microscope(
+                        equipment_id, name, availability,
+                        borrower, specification
+                    )
+
+                elif row["equipment_type"] == "Projector":
+                    equipment = Projector(
+                        equipment_id, name, availability,
+                        borrower, int(specification)
+                    )
+
+                else:
+                    continue
+
+                records.append(equipment)
+
+        return records
+
+    except FileNotFoundError:
+        return equipment_list
+
+
+# Load saved equipment records
+equipment_list = load_equipment()
 
 
 # Find equipment using its ID
@@ -28,6 +115,7 @@ def display_equipment():
     for equipment in equipment_list:
         print(equipment.get_equipment_id(),
               equipment.get_equipment_name())
+        equipment.get_equipment_name()
 
 
 # Borrow equipment
@@ -123,6 +211,8 @@ while True:
         calculate_fee()
 
     elif choice == "6":
+        # Save equipment records before exiting
+        save_equipment()
         print("Thank you for using the system!")
         break
 
