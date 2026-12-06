@@ -11,6 +11,7 @@ projector = Projector(3, "Epson Projector", True, "", 3000)
 equipment_list = [laptop, microscope, projector]
 
 
+# Save equipment to CSV
 def save_equipment():
     with open(CSV_FILE, "w", newline="") as file:
         writer = csv.writer(file)
@@ -22,7 +23,8 @@ def save_equipment():
             "availability",
             "borrower_name",
             "late_fee_per_day",
-            "specification"
+            "specification",
+            "due_date"
         ])
 
         for equipment in equipment_list:
@@ -43,12 +45,14 @@ def save_equipment():
                 equipment.get_availability(),
                 equipment.get_borrower_name(),
                 equipment.calculate_late_fee(1),
-                specification
+                specification,
+                equipment.get_due_date()
             ])
 
     print("Equipment records saved.")
 
 
+# Load equipment from CSV
 def load_equipment():
     records = []
 
@@ -62,6 +66,7 @@ def load_equipment():
                 availability = row["availability"] == "True"
                 borrower = row["borrower_name"]
                 specification = row["specification"]
+                due_date = row.get("due_date", "")
 
                 if row["equipment_type"] == "Laptop":
                     equipment = Laptop(
@@ -84,6 +89,7 @@ def load_equipment():
                 else:
                     continue
 
+                equipment.set_due_date(due_date)
                 records.append(equipment)
 
         return records
@@ -92,13 +98,12 @@ def load_equipment():
         return equipment_list
 
 
-# Load saved equipment records
 equipment_list = load_equipment()
 
 
 # Find equipment using its ID
 def find_equipment():
-    equipment_id = input("Enter equipment ID: ")
+    equipment_id = input("Enter equipment ID: ").strip()
 
     for equipment in equipment_list:
         if str(equipment.get_equipment_id()) == equipment_id:
@@ -115,7 +120,6 @@ def display_equipment():
     for equipment in equipment_list:
         print(equipment.get_equipment_id(),
               equipment.get_equipment_name())
-        equipment.get_equipment_name()
 
 
 # Borrow equipment
@@ -129,8 +133,11 @@ def borrow_equipment():
 
             if name == "":
                 print("Name cannot be empty.")
+
             elif equipment.loan(name):
                 print("Equipment borrowed successfully.")
+                print("Due date:", equipment.get_due_date())
+
         else:
             print("Equipment is already borrowed.")
 
@@ -158,7 +165,9 @@ def check_availability():
         else:
             print(equipment.get_equipment_name(),
                   "- Borrowed by",
-                  equipment.get_borrower_name())
+                  equipment.get_borrower_name(),
+                  "- Due date:",
+                  equipment.get_due_date())
 
 
 # Calculate late fee
@@ -180,6 +189,127 @@ def calculate_fee():
             print("Please enter a valid number.")
 
 
+# Add new equipment
+def add_equipment():
+    print("\n--- ADD EQUIPMENT ---")
+
+    try:
+        equipment_id = int(input("Enter new equipment ID: "))
+
+        if equipment_id <= 0:
+            print("ID must be positive.")
+            return
+
+        for equipment in equipment_list:
+            if equipment.get_equipment_id() == equipment_id:
+                print("Equipment ID already exists.")
+                return
+
+        name = input("Enter equipment name: ").strip()
+
+        if name == "":
+            print("Equipment name cannot be empty.")
+            return
+
+        print("1. Laptop")
+        print("2. Microscope")
+        print("3. Projector")
+
+        equipment_type = input("Select equipment type: ")
+
+        if equipment_type == "1":
+            processor = input("Enter processor: ").strip()
+
+            if not processor:
+                print("Processor cannot be empty.")
+                return
+
+            equipment = Laptop(
+                equipment_id, name, True, "", processor
+            )
+
+        elif equipment_type == "2":
+            magnification = input("Enter magnification: ").strip()
+
+            if not magnification:
+                print("Magnification cannot be empty.")
+                return
+
+            equipment = Microscope(
+                equipment_id, name, True, "", magnification
+            )
+
+        elif equipment_type == "3":
+            brightness = int(input("Enter brightness: "))
+
+            if brightness <= 0:
+                print("Brightness must be positive.")
+                return
+
+            equipment = Projector(
+                equipment_id, name, True, "", brightness
+            )
+
+        else:
+            print("Invalid equipment type.")
+            return
+
+        equipment_list.append(equipment)
+        print("Equipment added successfully.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
+# Update equipment details
+def update_equipment():
+    display_equipment()
+    equipment = find_equipment()
+
+    if equipment is not None:
+        new_name = input("Enter new equipment name: ").strip()
+
+        if equipment.set_equipment_name(new_name):
+            print("Equipment updated successfully.")
+        else:
+            print("Invalid equipment name.")
+
+
+# Search equipment
+def search_equipment():
+    equipment = find_equipment()
+
+    if equipment is not None:
+        print("\n--- EQUIPMENT DETAILS ---")
+        print("ID:", equipment.get_equipment_id())
+        print("Name:", equipment.get_equipment_name())
+        print("Type:", type(equipment).__name__)
+        print("Available:", equipment.get_availability())
+        print("Borrower:", equipment.get_borrower_name())
+        print("Due date:", equipment.get_due_date())
+        print("Daily late fee:",
+              equipment.calculate_late_fee(1))
+
+
+# Display overdue loans
+def display_overdue():
+    print("\n--- OVERDUE LOANS ---")
+
+    found = False
+
+    for equipment in equipment_list:
+        if equipment.is_overdue():
+            print("Equipment:", equipment.get_equipment_name())
+            print("Borrower:", equipment.get_borrower_name())
+            print("Due date:", equipment.get_due_date())
+            print("----------------------------")
+
+            found = True
+
+    if not found:
+        print("No overdue loans found.")
+
+
 # Main menu
 while True:
     print("\n================================")
@@ -190,7 +320,11 @@ while True:
     print("3. Return equipment")
     print("4. Check availability")
     print("5. Calculate late fee")
-    print("6. Exit")
+    print("6. Add new equipment")
+    print("7. Update equipment details")
+    print("8. Search equipment")
+    print("9. Display overdue loans")
+    print("0. Save and exit")
     print("================================")
 
     choice = input("Enter your choice: ").strip()
@@ -211,7 +345,18 @@ while True:
         calculate_fee()
 
     elif choice == "6":
-        # Save equipment records before exiting
+        add_equipment()
+
+    elif choice == "7":
+        update_equipment()
+
+    elif choice == "8":
+        search_equipment()
+
+    elif choice == "9":
+        display_overdue()
+
+    elif choice == "0":
         save_equipment()
         print("Thank you for using the system!")
         break
